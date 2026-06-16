@@ -4,7 +4,6 @@ import { Spinner, EmptyState, Badge, Button, Modal } from '../../components/comm
 import { formatDate } from '../../utils';
 import toast from 'react-hot-toast';
 
-// Local types
 type DeliveryStatus = 'Pending' | 'PickedUp' | 'OutForDelivery' | 'Delivered' | 'Failed';
 
 interface Delivery {
@@ -35,7 +34,6 @@ export const MyDeliveriesPage = () => {
   const fetchDeliveries = async () => {
     try {
       setLoading(true);
-      // Mock data
       setActiveDeliveries([
         {
           id: 1,

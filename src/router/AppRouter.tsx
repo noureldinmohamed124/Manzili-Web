@@ -5,11 +5,9 @@ import { BuyerLayout, SellerLayout, AdminLayout, AuthLayout, DeliveryLayout } fr
 import { BuyerGuard, SellerGuard, AdminGuard, DeliveryGuard, PublicOnlyGuard } from '../guards/RoleGuard';
 import { PageSpinner } from '../components/common';
 
-// Auth pages
 const SignInPage = lazy(() => import('../pages/auth/SignInPage').then(m => ({ default: m.SignInPage })));
 const SignUpPage = lazy(() => import('../pages/auth/SignUpPage').then(m => ({ default: m.SignUpPage })));
 
-// Buyer pages
 const HomePage = lazy(() => import('../pages/buyer/HomePage').then(m => ({ default: m.HomePage })));
 const ServicesPage = lazy(() => import('../pages/buyer/ServicesPage').then(m => ({ default: m.ServicesPage })));
 const ServiceDetailsPage = lazy(() => import('../pages/buyer/ServiceDetailsPage').then(m => ({ default: m.ServiceDetailsPage })));
@@ -27,7 +25,6 @@ const ProfilePage = lazy(() => import('../pages/buyer/ProfilePage').then(m => ({
 const AccountPage = lazy(() => import('../pages/buyer/AccountPage').then(m => ({ default: m.AccountPage })));
 const CartPage = lazy(() => import('../pages/buyer/CartPage').then(m => ({ default: m.CartPage })));
 
-// Seller pages
 const SellerDashboardPage = lazy(() => import('../pages/seller/SellerDashboardPage').then(m => ({ default: m.SellerDashboardPage })));
 const MyServicesPage = lazy(() => import('../pages/seller/MyServicesPage').then(m => ({ default: m.MyServicesPage })));
 const CreateServicePage = lazy(() => import('../pages/seller/CreateServicePage').then(m => ({ default: m.CreateServicePage })));
@@ -37,7 +34,6 @@ const SellerOrderDetailsPage = lazy(() => import('../pages/seller/SellerOrderDet
 const SellerDiscountsPage = lazy(() => import('../pages/seller/SellerDiscountsPage').then(m => ({ default: m.SellerDiscountsPage })));
 const SellerEarningsPage = lazy(() => import('../pages/seller/SellerEarningsPage').then(m => ({ default: m.SellerEarningsPage })));
 
-// Admin pages
 const AdminHubPage = lazy(() => import('../pages/admin/AdminHubPage').then(m => ({ default: m.AdminHubPage })));
 const AdminUsersPage = lazy(() => import('../pages/admin/AdminUsersPage').then(m => ({ default: m.AdminUsersPage })));
 const AdminServicesPage = lazy(() => import('../pages/admin/AdminServicesPage').then(m => ({ default: m.AdminServicesPage })));
@@ -46,7 +42,6 @@ const AdminOrdersPage = lazy(() => import('../pages/admin/AdminOrdersPage').then
 const AdminOrderDetailsPage = lazy(() => import('../pages/admin/AdminOrderDetailsPage').then(m => ({ default: m.AdminOrderDetailsPage })));
 const AdminAnnouncementsPage = lazy(() => import('../pages/admin/AdminAnnouncementsPage').then(m => ({ default: m.AdminAnnouncementsPage })));
 
-// Delivery pages
 const DeliveryHomePage = lazy(() => import('../pages/delivery/DeliveryHomePage').then(m => ({ default: m.DeliveryHomePage })));
 const AvailableDeliveriesPage = lazy(() => import('../pages/delivery/AvailableDeliveriesPage').then(m => ({ default: m.AvailableDeliveriesPage })));
 const MyDeliveriesPage = lazy(() => import('../pages/delivery/MyDeliveriesPage').then(m => ({ default: m.MyDeliveriesPage })));
@@ -80,13 +75,13 @@ export const AppRouter = () => {
 
       <Suspense fallback={<PageSpinner />}>
         <Routes>
-          {/* Public Auth Routes */}
+          
           <Route element={<PublicOnlyGuard><AuthLayout /></PublicOnlyGuard>}>
             <Route path="/signin" element={<SignInPage />} />
             <Route path="/signup" element={<SignUpPage />} />
           </Route>
 
-          {/* Buyer Routes */}
+          
           <Route element={<BuyerGuard><BuyerLayout /></BuyerGuard>}>
             <Route path="/home" element={<HomePage />} />
             <Route path="/services" element={<ServicesPage />} />
@@ -108,7 +103,7 @@ export const AppRouter = () => {
             <Route path="/vip" element={<PlaceholderPage title="VIP Plans — Coming Soon" />} />
           </Route>
 
-          {/* Seller Routes */}
+          
           <Route element={<SellerGuard><SellerLayout /></SellerGuard>}>
             <Route path="/seller/dashboard" element={<SellerDashboardPage />} />
             <Route path="/seller/services" element={<MyServicesPage />} />
@@ -120,7 +115,7 @@ export const AppRouter = () => {
             <Route path="/seller/earnings" element={<SellerEarningsPage />} />
           </Route>
 
-          {/* Admin Routes */}
+          
           <Route element={<AdminGuard><AdminLayout /></AdminGuard>}>
             <Route path="/admin/hub" element={<AdminHubPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
@@ -134,7 +129,7 @@ export const AppRouter = () => {
             <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
           </Route>
 
-          {/* Delivery Routes */}
+          
           <Route element={<DeliveryGuard><DeliveryLayout /></DeliveryGuard>}>
             <Route path="/delivery" element={<DeliveryHomePage />} />
             <Route path="/delivery/available" element={<AvailableDeliveriesPage />} />
@@ -145,7 +140,7 @@ export const AppRouter = () => {
             <Route path="/delivery/failed" element={<PlaceholderPage title="Delivery Failed" />} />
           </Route>
 
-          {/* Redirects */}
+          
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="*" element={<PlaceholderPage title="404 — Page Not Found" />} />
         </Routes>

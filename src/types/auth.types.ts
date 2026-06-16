@@ -1,13 +1,14 @@
-// UI Role type - 'Provider' from API maps to 'Seller' in UI
 export type UIRole = 'Buyer' | 'Seller' | 'Admin' | 'DeliveryAgent';
-// API Role type - what the backend returns
 export type APIRole = 'Buyer' | 'Provider' | 'Admin' | 'DeliveryAgent';
 
 export interface User {
-  id: string;  // From JWT sub claim
+  id: string;
   email: string;
   fullName: string;
   uiRole: UIRole;
+  status?: 'Active' | 'Suspended' | 'Banned';
+  isEmailVerified?: boolean;
+  createdAt?: string;
 }
 
 export interface LoginRequest {
@@ -18,10 +19,9 @@ export interface LoginRequest {
 export interface LoginResponse {
   accessToken: string;
   refreshToken: string;
-  role: APIRole;  // API returns role string
+  role: APIRole;
 }
 
-// Register: role is NUMBER (1=Buyer, 2=Seller/Provider, 3=Admin)
 export interface RegisterRequest {
   fullName: string;
   email: string;

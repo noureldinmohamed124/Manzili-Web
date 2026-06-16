@@ -8,8 +8,29 @@
   * { @apply box-border; }
   html { direction: rtl; }
   /* Warm surface backgrounds - no pure white, friendly aesthetic */
-  body { @apply font-sans antialiased bg-surface-100 text-heading-700; }
+  body { @apply font-sans antialiased bg-surface-100 text-heading-700 transition-colors duration-300; }
   #root { @apply min-h-screen w-full; }
+  
+  /* Dark mode styles */
+  html.dark body {
+    @apply bg-surface-900 text-surface-100;
+  }
+  
+  html.dark .card-warm {
+    @apply bg-surface-800 border border-surface-700;
+  }
+  
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    @apply bg-surface-800 border-surface-600 text-white placeholder-surface-400;
+  }
+  
+  html.dark input:focus,
+  html.dark textarea:focus,
+  html.dark select:focus {
+    @apply border-primary ring-2 ring-primary/20;
+  }
 }
 
 @layer utilities {
@@ -114,3 +135,27 @@
 ::-webkit-scrollbar-track { background: #F9F6F3; }
 ::-webkit-scrollbar-thumb { background: #D1D7DE; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #9BA8B4; }
+
+/* Dark mode scrollbar */
+html.dark ::-webkit-scrollbar-track { background: #2A2520; }
+html.dark ::-webkit-scrollbar-thumb { background: #4A423A; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #73685E; }
+
+/* Gradient animations */
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient 8s ease infinite;
+}
+
+/* Blob animation for creative backgrounds */
+.blob {
+  position: absolute;
+  filter: blur(40px);
+  z-index: -1;
+  opacity: 0.4;
+  animation: blob 7s infinite;
+}
+
+.blob-1 { animation-delay: 0s; }
+.blob-2 { animation-delay: 2s; }
+.blob-3 { animation-delay: 4s; }

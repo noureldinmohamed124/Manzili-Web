@@ -22,8 +22,6 @@ export const AdminAnnouncementsPage = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
   const [processing, setProcessing] = useState(false);
-
-  // Form state
   const [formData, setFormData] = useState({
     title: '',
     content: '',
@@ -38,7 +36,6 @@ export const AdminAnnouncementsPage = () => {
   const fetchAnnouncements = async () => {
     try {
       setLoading(true);
-      // Mock data for demo
       setAnnouncements([
         {
           id: 1,

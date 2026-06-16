@@ -89,12 +89,12 @@ export const AdminLayout = () => {
         />
       )}
 
-      {/* Sidebar - narrower w-64 (16rem) instead of w-72 (18rem) */}
+      {/* Sidebar - RTL positioned on right side */}
       <aside className={`
-        fixed top-0 left-0 z-50 h-full w-64 text-white
+        fixed top-0 right-0 z-50 h-full w-64 text-white
         transition-transform duration-300 ease-in-out
         lg:translate-x-0 lg:static lg:z-0
-        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        ${sidebarOpen ? 'translate-x-0' : 'translate-x-full'}
       `}
       style={{ background: '#6B7B8C' }}>
         <div className="flex flex-col h-full">
@@ -168,7 +168,7 @@ export const AdminLayout = () => {
         </div>
       </aside>
 
-      {/* Main Content - adjusted margin for narrower sidebar */}
+      {/* Main Content - RTL margin for right sidebar */}
       <main className="lg:mr-64 min-h-screen">
         {/* Desktop Header */}
         <header className="hidden lg:flex items-center justify-between px-6 py-4 bg-white shadow-soft">

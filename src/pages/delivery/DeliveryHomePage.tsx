@@ -37,15 +37,12 @@ export const DeliveryHomePage = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      // For demo, using mock data
       setStats({
         available: 12,
         active: 3,
         completed: 47,
         earnings: 2350,
       });
-      
-      // Mock active deliveries
       setActiveDeliveries([
         {
           id: 1,

@@ -30,12 +30,11 @@ export const PaymentProcessingPage = () => {
           }
         }
       } catch {
-        // Silent fail
       }
     };
 
     checkStatus();
-    const interval = setInterval(checkStatus, 30000); // Check every 30 seconds
+    const interval = setInterval(checkStatus, 30000);
     
     return () => clearInterval(interval);
   }, [paymentId, navigate]);

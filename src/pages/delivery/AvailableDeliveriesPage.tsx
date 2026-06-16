@@ -4,7 +4,6 @@ import { Spinner, EmptyState, Button, Modal } from '../../components/common';
 import { formatCurrency } from '../../utils';
 import toast from 'react-hot-toast';
 
-// Local type for available delivery
 interface AvailableDelivery {
   id: number;
   orderId: number;
@@ -33,7 +32,6 @@ export const AvailableDeliveriesPage = () => {
   const fetchAvailableDeliveries = async () => {
     try {
       setLoading(true);
-      // Mock data for demo
       setDeliveries([
         {
           id: 1,
@@ -84,10 +82,8 @@ export const AvailableDeliveriesPage = () => {
 
   const handleAccept = async () => {
     if (!selectedDelivery) return;
-    
     setProcessing(true);
     try {
-      // API call would go here
       await new Promise(resolve => setTimeout(resolve, 500));
       toast.success('Delivery accepted!');
       setDeliveries(prev => prev.filter(d => d.id !== selectedDelivery.id));

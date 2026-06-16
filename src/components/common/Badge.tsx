@@ -1,11 +1,10 @@
 interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'gray';
+  variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'gray' | 'nature' | 'warm' | 'neutral';
   size?: 'sm' | 'md';
   className?: string;
 }
 
-// Manzili Color System ONLY
 const variantStyles = {
   primary: 'bg-[#DD643C]/10 text-[#DD643C] border-[#DD643C]/20',
   secondary: 'bg-surface-100 text-surface-700 border-surface-200',
@@ -14,6 +13,9 @@ const variantStyles = {
   danger: 'bg-[#DD643C]/10 text-[#DD643C] border-[#DD643C]/20',
   info: 'bg-[#6B7B8C]/10 text-[#6B7B8C] border-[#6B7B8C]/20',
   gray: 'bg-[#9BA8B4]/10 text-[#9BA8B4] border-[#9BA8B4]/20',
+  nature: 'bg-[#769E66]/10 text-[#769E66] border-[#769E66]/20',
+  warm: 'bg-[#ED8E3C]/10 text-[#ED8E3C] border-[#ED8E3C]/20',
+  neutral: 'bg-[#9BA8B4]/10 text-[#9BA8B4] border-[#9BA8B4]/20',
 };
 
 const sizeStyles = {

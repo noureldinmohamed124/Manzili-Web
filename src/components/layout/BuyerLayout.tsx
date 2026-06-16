@@ -1,7 +1,11 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, Search, ClipboardList, Package, User, LogOut, Menu, X, Heart } from 'lucide-react';
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '../../stores';
+import { useTheme } from '../../providers';
+import { useLanguage } from '../../providers';
+import { ThemeToggle, LanguageToggle } from '../common';
 
 const navItems = [
   { path: '/home', label: 'الرئيسية', icon: Home },
@@ -15,7 +19,11 @@ export const BuyerLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, clearAuth } = useAuthStore();
+  const { resolvedTheme } = useTheme();
+  const { language, t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  const isDark = resolvedTheme === 'dark';
 
   const initials = user?.fullName
     ?.split(' ')
@@ -33,9 +41,11 @@ export const BuyerLayout = () => {
     location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
-    <div className="min-h-screen bg-surface-100">
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'dark bg-surface-900' : 'bg-surface-100'}`}>
       {/* Desktop Header */}
-      <header className="hidden md:block bg-white/80 backdrop-blur-md border-b border-surface-100/50 sticky top-0 z-40">
+      <header className={`hidden md:block backdrop-blur-md border-b sticky top-0 z-40 transition-colors duration-300 ${
+        isDark ? 'bg-surface-800/80 border-surface-700/50' : 'bg-white/80 border-surface-100/50'
+      }`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link to="/home" className="flex items-center gap-2.5">
@@ -43,7 +53,9 @@ export const BuyerLayout = () => {
                 style={{ background: 'linear-gradient(135deg, #DD643C, #ED8E3C)' }}>
                 م
               </div>
-              <span className="font-bold text-xl text-surface-900">منزلي</span>
+              <span className={`font-bold text-xl ${isDark ? 'text-white' : 'text-surface-900'}`}>
+                {language === 'ar' ? 'منزلي' : 'Manzili'}
+              </span>
             </Link>
 
             <nav className="flex items-center gap-1">
@@ -53,46 +65,67 @@ export const BuyerLayout = () => {
                   to={item.path}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                     isActive(item.path)
-                      ? 'bg-primary-50 text-primary'
-                      : 'text-surface-500 hover:bg-surface-100 hover:text-surface-900'
+                      ? isDark 
+                        ? 'bg-primary-900/30 text-primary' 
+                        : 'bg-primary-50 text-primary'
+                      : isDark 
+                        ? 'text-surface-400 hover:bg-surface-800 hover:text-white'
+                        : 'text-surface-500 hover:bg-surface-100 hover:text-surface-900'
                   }`}
                 >
                   <item.icon className="w-4 h-4" />
-                  {item.label}
+                  {language === 'ar' ? item.label : t(`nav.${item.path.replace('/', '')}`)}
                 </Link>
               ))}
             </nav>
 
             <div className="flex items-center gap-2">
-              <button
+              <ThemeToggle size="sm" />
+              <LanguageToggle size="sm" />
+              <div className="w-px h-6 bg-surface-300 mx-1" />
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => navigate('/account')}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-surface-100 transition-colors"
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-colors ${
+                  isDark ? 'hover:bg-surface-800' : 'hover:bg-surface-100'
+                }`}
               >
                 <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
                   style={{ background: 'linear-gradient(135deg, #DD643C, #ED8E3C)' }}>
                   {initials}
                 </div>
-                <span className="text-sm font-medium text-surface-700">{user?.fullName?.split(' ')[0] || 'مستخدم'}</span>
-              </button>
-              <button
+                <span className={`text-sm font-medium ${isDark ? 'text-surface-300' : 'text-surface-700'}`}>
+                  {user?.fullName?.split(' ')[0] || (language === 'ar' ? 'مستخدم' : 'User')}
+                </span>
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={handleLogout}
-                className="p-2 text-surface-400 hover:text-primary rounded-xl transition-colors"
-                title="تسجيل الخروج"
+                className={`p-2 rounded-xl transition-colors ${
+                  isDark ? 'text-surface-400 hover:text-primary' : 'text-surface-400 hover:text-primary'
+                }`}
+                title={language === 'ar' ? 'تسجيل الخروج' : 'Logout'}
               >
                 <LogOut className="w-4 h-4" />
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
       </header>
 
       {/* Mobile Header */}
-      <header className="md:hidden bg-white/90 backdrop-blur-md border-b border-surface-100 sticky top-0 z-40">
+      <header className={`md:hidden backdrop-blur-md border-b sticky top-0 z-40 transition-colors duration-300 ${
+        isDark ? 'bg-surface-800/90 border-surface-700' : 'bg-white/90 border-surface-100'
+      }`}>
         <div className="flex items-center justify-between px-4 h-14">
           <Link to="/home" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm"
               style={{ background: 'linear-gradient(135deg, #DD643C, #ED8E3C)' }}>م</div>
-            <span className="font-bold text-lg text-surface-900">منزلي</span>
+            <span className={`font-bold text-lg ${isDark ? 'text-white' : 'text-surface-900'}`}>
+              {language === 'ar' ? 'منزلي' : 'Manzili'}
+            </span>
           </Link>
           <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 text-surface-500 hover:bg-surface-100 rounded-xl transition-colors">
@@ -101,7 +134,9 @@ export const BuyerLayout = () => {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-surface-100 px-4 py-3 space-y-1 bg-white">
+          <div className={`border-t px-4 py-3 space-y-1 transition-colors duration-300 ${
+            isDark ? 'border-surface-700 bg-surface-800' : 'border-surface-100 bg-white'
+          }`}>
             {navItems.map((item) => (
               <Link
                 key={item.path}
@@ -117,12 +152,18 @@ export const BuyerLayout = () => {
             ))}
             <hr className="border-surface-100 my-1" />
             <Link to="/account" onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-surface-500 hover:bg-surface-50">
-              <User className="w-5 h-5" /> حسابي
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${
+                isDark 
+                  ? 'text-surface-400 hover:bg-surface-700' 
+                  : 'text-surface-500 hover:bg-surface-50'
+              }`}>
+              <User className="w-5 h-5" /> {language === 'ar' ? 'حسابي' : 'My Account'}
             </Link>
             <button onClick={handleLogout}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-primary hover:bg-primary-50 w-full">
-              <LogOut className="w-5 h-5" /> تسجيل الخروج
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-primary w-full ${
+                isDark ? 'hover:bg-primary-900/20' : 'hover:bg-primary-50'
+              }`}>
+              <LogOut className="w-5 h-5" /> {language === 'ar' ? 'تسجيل الخروج' : 'Logout'}
             </button>
           </div>
         )}
@@ -134,7 +175,9 @@ export const BuyerLayout = () => {
       </main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-surface-100 z-50">
+      <nav className={`md:hidden fixed bottom-0 left-0 right-0 backdrop-blur-md border-t z-50 transition-colors duration-300 ${
+        isDark ? 'bg-surface-800/95 border-surface-700' : 'bg-white/95 border-surface-100'
+      }`}>
         <div className="flex items-center justify-around py-2">
           {navItems.map((item) => (
             <Link
@@ -145,7 +188,9 @@ export const BuyerLayout = () => {
               }`}
             >
               <item.icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <span className="text-[10px] font-medium">
+                {language === 'ar' ? item.label : t(`nav.${item.path.replace('/', '')}`)}
+              </span>
             </Link>
           ))}
         </div>

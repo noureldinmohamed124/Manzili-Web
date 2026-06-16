@@ -6,7 +6,6 @@ import { formatCurrency, formatDateTime } from '../../utils';
 import toast from 'react-hot-toast';
 import type { Payment, PaymentMethod } from '../../types';
 
-// Mock buyer names for display
 const buyerNames: Record<number, string> = {
   5: 'Ahmed Mohamed',
   6: 'Sara Ali',
@@ -25,7 +24,6 @@ export const AdminTransactionsPage = () => {
   const fetchPayments = useCallback(async () => {
     try {
       setLoading(true);
-      // For demo purposes, we'll use mock data since admin endpoints may not be fully implemented
       setPayments([]);
     } catch {
       setPayments([]);
@@ -94,8 +92,7 @@ export const AdminTransactionsPage = () => {
     return method === 'Instapay' ? 'Instapay' : 'Vodafone Cash';
   };
 
-  // Mock payments for demo
-  const mockPayments: Payment[] = [
+    const mockPayments: Payment[] = [
     {
       id: 1,
       transactionIds: [101],

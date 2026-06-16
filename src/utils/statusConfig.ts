@@ -1,6 +1,3 @@
-// Manzili Color System ONLY:
-// Primary: #DD643C | Headings: #6B7B8C | Nature: #769E66 | Neutral: #9BA8B4 | Warm: #ED8E3C
-
 export const STATUS_CONFIG: Record<string, {
   label: string;
   labelAr: string;

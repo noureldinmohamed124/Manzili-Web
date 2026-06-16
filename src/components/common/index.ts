@@ -8,3 +8,5 @@ export { Badge } from './Badge';
 export { StatusBadge } from './StatusBadge';
 export { Avatar } from './Avatar';
 export { ConfirmDialog } from './ConfirmDialog';
+export { ThemeToggle } from './ThemeToggle';
+export { LanguageToggle } from './LanguageToggle';

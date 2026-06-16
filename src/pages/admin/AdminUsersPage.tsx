@@ -16,8 +16,6 @@ export const AdminUsersPage = () => {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  
-  // Action modals
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showSuspendModal, setShowSuspendModal] = useState(false);
   const [showBanModal, setShowBanModal] = useState(false);
@@ -52,13 +50,23 @@ export const AdminUsersPage = () => {
   }, [fetchUsers]);
 
   const handleStatusChange = async (status: 'Active' | 'Suspended' | 'Banned') => {
-    if (!selectedUser || !actionReason) return;
+    if (!selectedUser) return;
+    if (status !== 'Active' && !actionReason) return;
     
     setProcessing(true);
     try {
-      const response = await usersApi.updateUserStatus(Number(selectedUser.id), status, actionReason);
+      let response;
+      
+      if (status === 'Active') {
+        response = await usersApi.unblockUser(Number(selectedUser.id));
+      } else if (status === 'Banned') {
+        response = await usersApi.blockUser(Number(selectedUser.id), actionReason);
+      } else {
+        response = await usersApi.updateUserStatus(Number(selectedUser.id), status, actionReason);
+      }
+      
       if (response.success) {
-        const statusText = status === 'Active' ? 'تم التفعيل' : status === 'Suspended' ? 'تم الإيقاف' : 'تم الحظر';
+        const statusText = status === 'Active' ? 'تم التفعيل بنجاح' : status === 'Suspended' ? 'تم الإيقاف' : 'تم الحظر';
         toast.success(statusText);
         fetchUsers();
         setShowSuspendModal(false);
@@ -182,7 +190,7 @@ export const AdminUsersPage = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4">{getRoleBadge(user.uiRole)}</td>
-                  <td className="px-6 py-4">{getStatusBadge((user as any).status || 'Active')}</td>
+                  <td className="px-6 py-4">{getStatusBadge(user.status || 'Active')}</td>
                   <td className="px-6 py-4 text-sm" style={{ color: '#9BA8B4' }}>
                     {formatDate(new Date().toISOString())}
                   </td>
@@ -198,7 +206,7 @@ export const AdminUsersPage = () => {
                         <MoreHorizontal className="w-4 h-4" />
                       </button>
 
-                      {(user as any).status !== 'Suspended' && (user as any).status !== 'Banned' ? (
+                      {user.status !== 'Suspended' && user.status !== 'Banned' ? (
                         <>
                           <button
                             onClick={() => { setSelectedUser(user); setShowSuspendModal(true); }}
@@ -355,7 +363,6 @@ export const AdminUsersPage = () => {
             <Button
               onClick={() => handleStatusChange('Active')}
               isLoading={processing}
-              disabled={!actionReason}
             >
               تفعيل
             </Button>
@@ -367,7 +374,7 @@ export const AdminUsersPage = () => {
         </p>
         <div>
           <label className="block text-sm font-medium mb-1.5" style={{ color: '#6B7B8C' }}>
-            سبب التفعيل *
+            سبب التفعيل (اختياري)
           </label>
           <textarea
             value={actionReason}
@@ -375,7 +382,6 @@ export const AdminUsersPage = () => {
             rows={3}
             className="w-full px-3 py-2 border border-surface-200 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none resize-none"
             placeholder="اكتب السبب..."
-            required
           />
         </div>
       </Modal>

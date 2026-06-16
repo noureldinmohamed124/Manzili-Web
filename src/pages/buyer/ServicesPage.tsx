@@ -9,7 +9,18 @@ import { formatCurrency, getImageUrl } from '../../utils';
 import type { HomeSectionItem, SearchServiceItem } from '../../api/services.api';
 import type { Category } from '../../api/categories.api';
 
-const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.04, duration: 0.3 } }) };
+const fadeUp = { 
+  hidden: { opacity: 0, y: 12 }, 
+  visible: (i = 0) => ({ 
+    opacity: 1, 
+    y: 0, 
+    transition: { 
+      delay: i * 0.04, 
+      duration: 0.3,
+      ease: "easeOut" as const
+    } 
+  }) 
+};
 
 export const ServicesPage = () => {
   const [searchParams] = useSearchParams();
@@ -33,6 +44,11 @@ export const ServicesPage = () => {
     }).catch(() => {});
   }, []);
 
+  // Extract search params to stable values to prevent infinite loops
+  const topDiscounts = searchParams.get('topDiscounts');
+  const isRecommended = searchParams.get('isRecommended');
+  const mostPurchased = searchParams.get('mostPurchased');
+
   const fetchServices = useCallback(async () => {
     setLoading(true);
     setError(false);
@@ -48,9 +64,9 @@ export const ServicesPage = () => {
       } else {
         const params: Record<string, unknown> = { page, pageSize: 12 };
         if (selectedCategory) params.categoryId = selectedCategory;
-        if (searchParams.get('topDiscounts')) params.topDiscounts = true;
-        if (searchParams.get('isRecommended')) params.isRecommended = true;
-        if (searchParams.get('mostPurchased')) params.mostPurchased = true;
+        if (topDiscounts) params.topDiscounts = true;
+        if (isRecommended) params.isRecommended = true;
+        if (mostPurchased) params.mostPurchased = true;
 
         const res = await servicesApi.getServices(params as any);
         if (res.success && res.data) {
@@ -65,7 +81,7 @@ export const ServicesPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, selectedCategory, page, searchParams]);
+  }, [debouncedSearch, selectedCategory, page, topDiscounts, isRecommended, mostPurchased]);
 
   useEffect(() => { fetchServices(); }, [fetchServices]);
   useEffect(() => { setPage(1); }, [debouncedSearch, selectedCategory]);

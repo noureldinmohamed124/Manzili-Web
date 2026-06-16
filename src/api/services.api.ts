@@ -53,7 +53,6 @@ export interface ServiceDetail {
   }>;
 }
 
-// Normalizes any API response shape to {success, data}
 const normalize = <T>(body: any): { success: boolean; data: T | null; message?: string } => {
   if (!body) return { success: false, data: null };
   if ('success' in body && 'data' in body) return body;

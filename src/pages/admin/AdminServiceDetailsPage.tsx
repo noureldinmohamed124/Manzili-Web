@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   Package,
   User,
   DollarSign,
-  MapPin,
-  CheckCircle,
   Loader2,
   AlertCircle,
   Hash,
@@ -18,16 +16,14 @@ import {
   ChevronUp,
   Settings,
   Eye,
-  Ban,
+  Star,
+  Tag,
 } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { servicesApi, type ServiceDetail } from '../../api/services.api';
-import { adminApi } from '../../api/admin.api';
+import { servicesApi } from '../../api/services.api';
 
 export const AdminServiceDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const serviceId = parseInt(id || '0', 10);
 
   const [expandedSections, setExpandedSections] = useState({
@@ -35,7 +31,7 @@ export const AdminServiceDetailsPage = () => {
     options: true,
     images: true,
   });
-
+  
   const { data: serviceResponse, isLoading } = useQuery({
     queryKey: ['admin-service', serviceId],
     queryFn: () => servicesApi.getServiceById(serviceId),
@@ -43,15 +39,6 @@ export const AdminServiceDetailsPage = () => {
   });
 
   const service = serviceResponse?.data;
-
-  const blockMutation = useMutation({
-    mutationFn: () => adminApi.updateServiceStatus(serviceId, 'Disabled'),
-    onSuccess: () => {
-      toast.success('تم حظر الخدمة');
-      queryClient.invalidateQueries({ queryKey: ['admin-service', serviceId] });
-    },
-    onError: () => toast.error('حدث خطأ، حاول مرة أخرى'),
-  });
 
   const toggleSection = (section: keyof typeof expandedSections) => {
     setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -112,25 +99,6 @@ export const AdminServiceDetailsPage = () => {
         </div>
       </motion.div>
 
-      {/* Status Banner */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className={`rounded-2xl p-4 mb-6 border ${getStatusColor(service.status)}`}
-      >
-        <div className="flex items-center gap-3">
-          <Settings className="w-5 h-5" />
-          <div>
-            <p className="font-semibold">
-              {service.status === 'Active' ? 'نشط' : service.status === 'Draft' ? 'مسودة' : 'محظور'}
-            </p>
-            <p className="text-sm opacity-80">
-              {service.status === 'Active' ? 'الخدمة متاحة للطلب' : 'الخدمة غير متاحة'}
-            </p>
-          </div>
-        </div>
-      </motion.div>
-
       {/* Admin Actions */}
       <div className="card-warm p-6 mb-6 border-2" style={{ borderColor: 'rgba(107, 123, 140, 0.2)' }}>
         <div className="flex items-center gap-2 mb-4">
@@ -138,25 +106,6 @@ export const AdminServiceDetailsPage = () => {
           <h2 className="text-lg font-bold text-heading-700">إجراءات الإدارة</h2>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            onClick={() => toggleStatusMutation.mutate()}
-            disabled={toggleStatusMutation.isPending}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl transition-colors"
-            style={service.status === 'Active' 
-              ? { backgroundColor: 'rgba(237, 142, 60, 0.1)', color: '#ED8E3C' }
-              : { backgroundColor: 'rgba(118, 158, 102, 0.1)', color: '#769E66' }
-            }
-          >
-            {toggleStatusMutation.isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : service.status === 'Active' ? (
-              <Ban className="w-4 h-4" />
-            ) : (
-              <CheckCircle className="w-4 h-4" />
-            )}
-            {service.status === 'Active' ? 'تعطيل الخدمة' : 'تفعيل الخدمة'}
-          </button>
-
           <button
             onClick={() => navigate(`/seller/services/${service.id}`)}
             className="flex items-center gap-2 px-4 py-2 rounded-xl transition-colors"
@@ -167,11 +116,11 @@ export const AdminServiceDetailsPage = () => {
           </button>
 
           <button
-            onClick={() => navigate(`/admin/users/${service.providerId}`)}
+            onClick={() => navigate(`/admin/users/${service.provider.id}`)}
             className="flex items-center gap-2 px-4 py-2 bg-surface-200 text-heading-700 rounded-xl hover:bg-surface-300 transition-colors"
           >
             <User className="w-4 h-4" />
-            صفحة البائع
+            عرض البائع
           </button>
         </div>
       </div>
@@ -199,7 +148,7 @@ export const AdminServiceDetailsPage = () => {
             >
               <div>
                 <h3 className="font-bold text-xl text-heading-700 mb-2">{service.title}</h3>
-                <p className="text-neutral-600 leading-relaxed">{service.description}</p>
+                <p className="text-neutral-600 leading-relaxed">{service.serviceDescription}</p>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-surface-200">
@@ -211,20 +160,14 @@ export const AdminServiceDetailsPage = () => {
 
                 <div className="p-4 bg-surface-50 rounded-xl">
                   <Tag className="w-5 h-5 text-nature mb-2" />
-                  <p className="text-sm text-neutral-500">التصنيف</p>
-                  <p className="font-bold text-heading-700">{service.category}</p>
+                  <p className="text-sm text-neutral-500">التقييم</p>
+                  <p className="font-bold text-heading-700">{service.provider.rating || 'لا يوجد'}</p>
                 </div>
 
                 <div className="p-4 bg-surface-50 rounded-xl">
                   <Star className="w-5 h-5 text-warm mb-2" />
-                  <p className="text-sm text-neutral-500">التقييم</p>
-                  <p className="font-bold text-heading-700">{service.rating || 'لا يوجد'}</p>
-                </div>
-
-                <div className="p-4 bg-surface-50 rounded-xl">
-                  <Package className="w-5 h-5 text-primary mb-2" />
-                  <p className="text-sm text-neutral-500">عدد الطلبات</p>
-                  <p className="font-bold text-heading-700">{service.ordersCount}</p>
+                  <p className="text-sm text-neutral-500">المراجعات</p>
+                  <p className="font-bold text-heading-700">{service.provider.reviewsNo || 0}</p>
                 </div>
               </div>
 
@@ -232,21 +175,8 @@ export const AdminServiceDetailsPage = () => {
                 <User className="w-5 h-5 text-neutral-400 mt-0.5" />
                 <div>
                   <p className="text-sm text-neutral-500 mb-1">البائع</p>
-                  <p className="font-semibold text-heading-700">{service.providerName}</p>
-                  <p className="text-sm text-neutral-400">ID: {service.providerId}</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-4 bg-surface-50 rounded-xl">
-                <Calendar className="w-5 h-5 text-neutral-400 mt-0.5" />
-                <div>
-                  <p className="text-sm text-neutral-500 mb-1">تاريخ الإنشاء</p>
-                  <p className="font-semibold text-heading-700">
-                    {format(new Date(service.createdAt), 'dd MMMM yyyy', { locale: ar })}
-                  </p>
-                  <p className="text-xs text-neutral-400">
-                    {formatDistanceToNow(new Date(service.createdAt), { addSuffix: true, locale: ar })}
-                  </p>
+                  <p className="font-semibold text-heading-700">{service.provider.fullName}</p>
+                  <p className="text-sm text-neutral-400">ID: {service.provider.id}</p>
                 </div>
               </div>
             </motion.div>
@@ -294,7 +224,7 @@ export const AdminServiceDetailsPage = () => {
                         >
                           <span className="text-neutral-700">{option.name}</span>
                           <span className="font-medium text-primary">
-                            +{option.price} ج.م
+                            +{option.priceAdjustment} ج.م
                           </span>
                         </div>
                       ))}
@@ -335,7 +265,7 @@ export const AdminServiceDetailsPage = () => {
                     className="aspect-square rounded-xl bg-surface-200 overflow-hidden"
                   >
                     <img
-                      src={image}
+                      src={image.imageUrl}
                       alt={`صورة ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
@@ -347,78 +277,6 @@ export const AdminServiceDetailsPage = () => {
         </div>
       )}
 
-      {/* Block Modal */}
-      <AnimatePresence>
-        {showBlockModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={() => setShowBlockModal(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-2xl p-6 w-full max-w-md"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                  <Ban className="w-6 h-6 text-red-600" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-red-600">حظر الخدمة</h3>
-                  <p className="text-sm text-neutral-500">إجراء إداري</p>
-                </div>
-              </div>
-              <p className="text-neutral-600 mb-4">
-                سيتم حظر هذه الخدمة وإخفاؤها عن المستخدمين. هذا الإجراء يمكن التراجع عنه لاحقاً.
-              </p>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-heading-600 mb-2">
-                    سبب الحظر <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    value={blockReason}
-                    onChange={(e) => setBlockReason(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border border-red-200 focus:border-red-400 focus:ring-2 focus:ring-red-100 outline-none transition-all resize-none"
-                    rows={3}
-                    placeholder="اشرح سبب حظر هذه الخدمة..."
-                  />
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => setShowBlockModal(false)}
-                    className="flex-1 btn-ghost"
-                  >
-                    إلغاء
-                  </button>
-                  <button
-                    onClick={() => {
-                      if (!blockReason.trim()) {
-                        toast.error('يرجى إدخال سبب الحظر');
-                        return;
-                      }
-                      blockMutation.mutate();
-                    }}
-                    disabled={blockMutation.isPending}
-                    className="flex-1 bg-red-500 text-white font-semibold px-6 py-3 rounded-xl hover:bg-red-600 transition-colors disabled:opacity-50"
-                  >
-                    {blockMutation.isPending ? (
-                      <Loader2 className="w-5 h-5 animate-spin mx-auto" />
-                    ) : (
-                      'حظر الخدمة'
-                    )}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 };

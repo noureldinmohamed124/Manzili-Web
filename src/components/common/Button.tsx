@@ -8,7 +8,6 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
-// Manzili Color System ONLY: Primary #DD643C, Headings #6B7B8C, Nature #769E66, Neutral #9BA8B4, Warm #ED8E3C
 const variantStyles = {
   primary: 'bg-[#DD643C] text-white hover:bg-[#c95a36] hover:shadow-soft focus:ring-[#DD643C]/50',
   secondary: 'bg-[#6B7B8C] text-white hover:bg-[#5a6978] focus:ring-[#6B7B8C]/50',

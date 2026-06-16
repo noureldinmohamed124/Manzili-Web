@@ -19,7 +19,6 @@ export const ProfilePage = () => {
     try {
       const response = await usersApi.updateProfile(formData);
       if (response.success && response.data) {
-        // Profile updated successfully
         toast.success('Profile updated successfully');
         setIsEditing(false);
       }
@@ -37,7 +36,6 @@ export const ProfilePage = () => {
     try {
       const response = await usersApi.uploadAvatar(file);
       if (response.success && response.data) {
-        // Avatar uploaded successfully
         toast.success('Avatar updated');
       }
     } catch {

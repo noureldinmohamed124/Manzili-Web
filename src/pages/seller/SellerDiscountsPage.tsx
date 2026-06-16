@@ -12,8 +12,6 @@ export const SellerDiscountsPage = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedDiscount, setSelectedDiscount] = useState<Discount | null>(null);
   const [processing, setProcessing] = useState(false);
-
-  // Form state
   const [formData, setFormData] = useState({
     code: '',
     value: 10,
@@ -34,7 +32,6 @@ export const SellerDiscountsPage = () => {
         setDiscounts(response.data.items);
       }
     } catch {
-      // Mock data for demo
       setDiscounts([
         {
           id: 1,

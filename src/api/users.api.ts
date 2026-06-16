@@ -42,8 +42,21 @@ export const usersApi = {
     return response.data;
   },
 
-  updateUserStatus: async (id: number, status: 'Active' | 'Suspended' | 'Banned', reason: string): Promise<ApiResponse<User>> => {
-    const response = await axiosInstance.patch<ApiResponse<User>>(`/admin/users/${id}/status`, { status, reason });
+  updateUserStatus: async (id: number, status: 'Active' | 'Suspended' | 'Banned', reason: string, blockedUntil?: string): Promise<ApiResponse<User>> => {
+    const response = await axiosInstance.patch<ApiResponse<User>>(`/admin/users/${id}/status`, { status, reason, blockedUntil });
+    return response.data;
+  },
+
+  blockUser: async (id: number, reason: string, blockedUntil?: string): Promise<ApiResponse<void>> => {
+    const response = await axiosInstance.post<ApiResponse<void>>(`/admin/users/${id}/block`, { 
+      reason, 
+      blockedUntil: blockedUntil || null 
+    });
+    return response.data;
+  },
+
+  unblockUser: async (id: number): Promise<ApiResponse<void>> => {
+    const response = await axiosInstance.post<ApiResponse<void>>(`/admin/users/${id}/unblock`);
     return response.data;
   },
 };

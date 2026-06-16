@@ -26,8 +26,6 @@ export const OrderDetailsPage = () => {
       const response = await transactionsApi.getTransactionById(Number(orderId));
       if (response.success && response.data) {
         setOrder(response.data);
-        
-        // Fetch delivery code if status allows
         if (['ReadyForShipping', 'OutForDelivery', 'Delivered', 'Completed'].includes(response.data.status)) {
           try {
             const codeResponse = await transactionsApi.getDeliveryCode(Number(orderId));
@@ -35,7 +33,6 @@ export const OrderDetailsPage = () => {
               setDeliveryCode(codeResponse.data);
             }
           } catch {
-            // Delivery code may not be available yet
           }
         }
       } else {
